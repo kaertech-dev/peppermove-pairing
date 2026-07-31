@@ -1,0 +1,309 @@
+<!-- templates/station_select.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Peppermove – Select Station</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pepper:    #e8302a;
+      --pepper-dk: #b52420;
+      --ink:       #0f1117;
+      --surface:   #f5f5f0;
+      --card:      #ffffff;
+      --border:    #ddddd8;
+      --muted:     #8a8a85;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans', sans-serif;
+      background: var(--surface);
+      color: var(--ink);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--ink);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .logo-text {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      letter-spacing: -0.01em;
+    }
+    .logo-sub {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.78rem;
+      font-weight: 400;
+      margin-left: 0.1rem;
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .selector-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+    }
+
+    .card-eyebrow {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.4rem;
+    }
+    .card-heading {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 1.75rem;
+      line-height: 1.25;
+    }
+
+    /* ── Station buttons ── */
+    .station-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .station-btn {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      text-align: left;
+      width: 100%;
+      position: relative;
+    }
+    .station-btn:hover {
+      border-color: currentColor;
+      background: #fff;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+    }
+    .station-btn.selected {
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.09);
+    }
+    .station-btn:active { transform: scale(0.985); }
+
+    /* colour per station */
+    .station-btn[data-station="pairing"]   { --clr: #e8302a; }
+    .station-btn[data-station="pretest"]   { --clr: #2563eb; }
+    .station-btn[data-station="sewing"]    { --clr: #7c3aed; }
+    .station-btn[data-station="finaltest"] { --clr: #d97706; }
+
+    .station-btn.selected { border-color: var(--clr); }
+
+    .stn-icon {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      background: var(--clr);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      color: #fff;
+    }
+    .stn-info { flex: 1; }
+    .stn-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+    }
+    .stn-port {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-family: 'IBM Plex Mono', monospace;
+      margin-top: 0.1rem;
+    }
+    .stn-check {
+      width: 20px; height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .station-btn.selected .stn-check {
+      background: var(--clr);
+      border-color: var(--clr);
+    }
+    .stn-check::after {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #fff;
+      display: none;
+    }
+    .station-btn.selected .stn-check::after { display: block; }
+
+    /* ── Go button ── */
+    .go-btn {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 9px;
+      border: none;
+      background: var(--pepper);
+      color: #fff;
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s, opacity 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .go-btn:hover:not(:disabled) { background: var(--pepper-dk); }
+    .go-btn:active:not(:disabled) { transform: scale(0.97); }
+    .go-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    /* ── Back button ── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.85);
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.3rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+    }
+    .back-btn:hover { background: rgba(255,255,255,0.15); color: #fff; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <span class="logo-text">Pepper</span>
+    <span class="logo-sub">/ Select Station</span>
+  </div>
+</header>
+
+<main>
+  <div class="selector-card">
+    <div class="card-eyebrow">Welcome</div>
+    <div class="card-heading">Select Station</div>
+
+    <div class="station-list">
+
+      <button class="station-btn" data-station="pairing" data-route="pairing" onclick="select(this)">
+        <!-- <div class="stn-icon">🔗</div> -->
+        <div class="stn-info">
+          <div class="stn-name">Pairing</div>
+          <!-- <div class="stn-port">port 5001</div> -->
+        </div>
+        <div class="stn-check"></div>
+      </button>
+
+      <button class="station-btn" data-station="pretest" data-route="pretest" onclick="select(this)">
+        <!-- <div class="stn-icon">🔬</div> -->
+        <div class="stn-info">
+          <div class="stn-name">Pretest</div>
+          <!-- <div class="stn-port">port 5002</div> -->
+        </div>
+        <div class="stn-check"></div>
+      </button>
+
+      <button class="station-btn" data-station="sewing" data-route="sewing" onclick="select(this)">
+        <!-- <div class="stn-icon">🧵</div> -->
+        <div class="stn-info">
+          <div class="stn-name">Sewing</div>
+          <!-- <div class="stn-port">port 5003</div> -->
+        </div>
+        <div class="stn-check"></div>
+      </button>
+
+      <button class="station-btn" data-station="finaltest" data-route="finaltest" onclick="select(this)">
+        <!-- <div class="stn-icon">✅</div> -->
+        <div class="stn-info">
+          <div class="stn-name">Final Test</div>
+          <!-- <div class="stn-port">port 5004</div> -->
+        </div>
+        <div class="stn-check"></div>
+      </button>
+
+    </div>
+
+    <button class="go-btn" id="go-btn" disabled onclick="goToStation()">
+      Go to Station →
+    </button>
+  </div>
+</main>
+
+<footer>Peppermove &nbsp;·&nbsp; All stations on this network</footer>
+
+<script>
+  let selectedRoute = null;
+  let selectedName = null;
+
+  function select(btn) {
+    // Deselect all
+    document.querySelectorAll('.station-btn').forEach(b => b.classList.remove('selected'));
+    // Select clicked
+    btn.classList.add('selected');
+    selectedRoute = btn.dataset.route;
+    selectedName = btn.querySelector('.stn-name').textContent;
+    // Enable Go button
+    const goBtn = document.getElementById('go-btn');
+    goBtn.disabled = false;
+    goBtn.textContent = `Go to ${selectedName} →`;
+  }
+
+  function goToStation() {
+    if (!selectedRoute) return;
+    window.location.href = `${location.protocol}//${location.hostname}:5006/${selectedRoute}`;
+  }
+</script>
+
+</body>
+</html>
