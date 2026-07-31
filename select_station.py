@@ -127,7 +127,7 @@ def pairing_api_pair():
     sb_serial = (data.get("suiteboard") or "").strip()
     mb_po = (data.get("mb_po") or "").strip()
     sb_po = (data.get("sb_po") or "").strip()
-
+    print_err = None  # printing disabled
     if mb_po != sb_po:
         return _err(f"PO mismatch — Mainboard: {mb_po}, Suiteboard: {sb_po}")
 
@@ -177,7 +177,12 @@ def pairing_api_pair():
     except Exception:
         table_rows = []
 
-    # return _ok({"serial_num": serial_num, "batch_code": batch_code, "print_error": print_err, "table_rows": table_rows})
+    return _ok({
+        "serial_num": serial_num,
+        "batch_code": batch_code,
+        "print_error": print_err,
+        "table_rows": table_rows,
+    })
 
 
 @app.route("/pairing/api/records", methods=["GET"])
